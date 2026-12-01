@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resize PDF to A4 Online Free - Fast PDF Page Resizer</title>
+  <meta name="description" content="Resize PDF to A4 online for free with no sign-up and no watermark. Adjust PDF pages to standard A4 (210 x 297 mm) or US Letter directly in your browser." />
+  <link rel="canonical" href="/" />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --action: #0f766e;
+      --action-hover: #115e59;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 4.5vw, 2.25rem);
+      line-height: 1.25;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .step-row.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .tool-card {
+        padding: 28px;
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    select, .fit-options {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .fit-options {
+      display: flex;
+      gap: 8px;
+      padding: 4px;
+      align-items: center;
+    }
+
+    .fit-btn {
+      flex: 1;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      min-height: 40px;
+    }
+
+    .fit-btn.active {
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 0.94rem;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .upload-box {
+      border: 2px dashed #93c5fd;
+      background: #f8fbff;
+      border-radius: 14px;
+      padding: 26px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-box.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .pick-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 340px;
+      min-height: 52px;
+      padding: 12px 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .pick-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .sample-link {
+      display: inline-block;
+      margin-top: 10px;
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      color: var(--primary);
+      font-size: 0.88rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .file-info {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .action-btn {
+      display: none;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 20px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--action);
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--action-hover);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .status-msg.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status-msg.err {
+      display: block;
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .download-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+      min-height: 46px;
+      padding: 10px 18px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .download-link:hover {
+      background: var(--primary-hover);
+    }
+
+    article.guide {
+      margin-top: 32px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+    }
+
+    @media (min-width: 640px) {
+      article.guide {
+        padding: 30px;
+      }
+    }
+
+    article.guide h2 {
+      font-size: 1.35rem;
+      margin: 24px 0 10px;
+    }
+
+    article.guide h2:first-child {
+      margin-top: 0;
+    }
+
+    article.guide h3 {
+      font-size: 1.08rem;
+      margin: 16px 0 6px;
+    }
+
+    article.guide p, article.guide li {
+      color: #334155;
+    }
+
+    article.guide ol {
+      padding-left: 20px;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>Resize PDF to A4 Online</h1>
+      <p class="subtitle">Free, fast, and no sign-up required. Fit or scale PDF pages to standard A4 (210 × 297 mm) right in your browser.</p>
+    </header>
+
+    <main class="tool-card" aria-label="PDF to A4 Resizer Tool">
+      <div class="step-row two-col">
+        <div>
+          <label class="field-label" for="paperSize">1. Target Page Size</label>
+          <select id="paperSize">
+            <option value="A4" selected>A4 (210 × 297 mm)</option>
+            <option value="LETTER">US Letter (8.5 × 11 in)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label">2. Scaling Mode</label>
+          <div class="fit-options" role="group" aria-label="Scaling Mode">
+            <button type="button" class="fit-btn active" data-mode="fit" id="modeFit">Fit Whole Page</button>
+            <button type="button" class="fit-btn" data-mode="fill" id="modeFill">Fill Page</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="autoOrientation" checked />
+        <span>Auto-match page orientation (keep landscape pages landscape)</span>
+      </label>
+
+      <div class="upload-box" id="dropZone">
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" />
+        <button type="button" class="pick-btn" id="chooseFileBtn">Choose PDF File</button>
+        <div class="hint">or drag and drop a PDF here · Processed locally in your browser</div>
+        <button type="button" class="sample-link" id="sampleBtn">No PDF handy? Load a sample 2-page US Letter PDF to test</button>
+      </div>
+
+      <div class="file-info" id="fileInfo"></div>
+      <button type="button" class="action-btn" id="convertBtn">Resize PDF to A4</button>
+      <div class="status-msg" id="statusBox" role="status" aria-live="polite"></div>
+    </main>
+
+    <article class="guide">
+      <h2>How to Resize a PDF to A4</h2>
+      <ol>
+        <li><strong>Select page size:</strong> A4 (210 × 297 mm) is selected by default; you can also switch to US Letter if needed.</li>
+        <li><strong>Pick your PDF file:</strong> Tap <em>Choose PDF File</em> to select a document from your phone or computer.</li>
+        <li><strong>Generate and download:</strong> Tap <em>Resize PDF to A4</em> and download your resized PDF immediately.</li>
+      </ol>
+
+      <h2>Why Resize PDF Pages to A4?</h2>
+      <p>
+        Documents created on US Letter paper or exported from design tools and mobile apps often have mismatched page dimensions. Resizing your PDF to standard A4 helps prevent unexpected cropping, awkward margins, or scaling shifts when printing at home, school, or office printers, as well as when submitting documents that require A4 formatting.
+      </p>
+
+      <h2>Privacy &amp; Browser Processing</h2>
+      <p>
+        This PDF to A4 resizer runs client-side in your web browser. Your PDF files are processed locally on your device rather than uploaded to a remote storage server, and no account registration or watermark is added to your output file.
+      </p>
+
+      <h2>Frequently Asked Questions</h2>
+      <h3>What are the exact dimensions of an A4 page?</h3>
+      <p>
+        Standard ISO A4 measures <strong>210 × 297 millimeters</strong> (8.27 × 11.69 inches, or 595.28 × 841.89 PDF points).
+      </p>
+      <h3>Does it work on mobile phones?</h3>
+      <p>
+        Yes. The interface uses a single-column layout and large touch controls so you can resize a PDF to A4 on a mobile phone or desktop browser.
+      </p>
+      <h3>What happens to landscape pages?</h3>
+      <p>
+        With <em>Auto-match page orientation</em> enabled, portrait pages are resized to portrait A4 (210 × 297 mm) and landscape pages are automatically resized to landscape A4 (297 × 210 mm) so content stays readable without unwanted rotation.
+      </p>
+    </article>
+
+    <footer>
+      Resize PDF to A4 Tool · Runs locally in your browser
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SIZES = {
+        A4: { width: 595.28, height: 841.89, label: 'A4' },
+        LETTER: { width: 612, height: 792, label: 'Letter' }
+      };
+
+      let selectedFile = null;
+      let scaleMode = 'fit';
+      let lastDownloadUrl = null;
+
+      const pdfInput = document.getElementById('pdfInput');
+      const chooseFileBtn = document.getElementById('chooseFileBtn');
+      const sampleBtn = document.getElementById('sampleBtn');
+      const dropZone = document.getElementById('dropZone');
+      const fileInfo = document.getElementById('fileInfo');
+      const convertBtn = document.getElementById('convertBtn');
+      const paperSizeSelect = document.getElementById('paperSize');
+      const autoOrientationCheckbox = document.getElementById('autoOrientation');
+      const statusBox = document.getElementById('statusBox');
+      const modeFitBtn = document.getElementById('modeFit');
+      const modeFillBtn = document.getElementById('modeFill');
+
+      function updateButtonLabel() {
+        const sizeKey = paperSizeSelect.value;
+        const label = sizeKey === 'A4' ? 'A4' : 'US Letter';
+        convertBtn.textContent = 'Resize PDF to ' + label;
+      }
+
+      paperSizeSelect.addEventListener('change', updateButtonLabel);
+      updateButtonLabel();
+
+      modeFitBtn.addEventListener('click', function () {
+        scaleMode = 'fit';
+        modeFitBtn.classList.add('active');
+        modeFillBtn.classList.remove('active');
+      });
+
+      modeFillBtn.addEventListener('click', function () {
+        scaleMode = 'fill';
+        modeFillBtn.classList.add('active');
+        modeFitBtn.classList.remove('active');
+      });
+
+      chooseFileBtn.addEventListener('click', function () {
+        pdfInput.click();
+      });
+
+      function resetStatus() {
+        statusBox.className = 'status-msg';
+        statusBox.textContent = '';
+        if (lastDownloadUrl) {
+          URL.revokeObjectURL(lastDownloadUrl);
+          lastDownloadUrl = null;
+        }
+      }
+
+      async function handleFileSelection(file) {
+        resetStatus();
+        if (!file) return;
+
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          selectedFile = null;
+          fileInfo.style.display = 'none';
+          convertBtn.style.display = 'none';
+          statusBox.className = 'status-msg err';
+          statusBox.textContent = 'Please select a valid .pdf file.';
+          return;
+        }
+
+        selectedFile = file;
+        const sizeKb = (file.size / 1024).toFixed(1);
+        fileInfo.style.display = 'block';
+        fileInfo.innerHTML = '<strong>Selected:</strong> ' + escapeHtml(file.name) + ' (' + sizeKb + ' KB)';
+        convertBtn.style.display = 'block';
+        convertBtn.disabled = false;
+
+        if (window.PDFLib && window.PDFLib.PDFDocument) {
+          try {
+            const buf = await file.arrayBuffer();
+            const doc = await window.PDFLib.PDFDocument.load(buf, { ignoreEncryption: false });
+            const pages = doc.getPageCount();
+            const first = doc.getPage(0).getSize();
+            const wMm = (first.width * 25.4 / 72).toFixed(0);
+            const hMm = (first.height * 25.4 / 72).toFixed(0);
+            fileInfo.innerHTML =
+              '<strong>Selected:</strong> ' + escapeHtml(file.name) +
+              ' (' + sizeKb + ' KB · ' + pages + ' page' + (pages > 1 ? 's' : '') +
+              ' · Page 1: ' + wMm + ' × ' + hMm + ' mm)';
+          } catch (_) {}
+        }
+      }
+
+      pdfInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) {
+          handleFileSelection(e.target.files[0]);
+        }
+      });
+
+      sampleBtn.addEventListener('click', async function () {
+        if (!window.PDFLib || !window.PDFLib.PDFDocument) {
+          statusBox.className = 'status-msg err';
+          statusBox.textContent = 'PDF engine is still loading. Please try again in a moment.';
+          return;
+        }
+        try {
+          const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+          const doc = await PDFDocument.create();
+          const font = await doc.embedFont(StandardFonts.HelveticaBold);
+          const regular = await doc.embedFont(StandardFonts.Helvetica);
+
+          const p1 = doc.addPage([612, 792]);
+          p1.drawRectangle({ x: 36, y: 36, width: 540, height: 720, borderColor: rgb(0.15, 0.39, 0.92), borderWidth: 2 });
+          p1.drawText('Sample Page 1 (US Letter Portrait)', { x: 70, y: 690, size: 22, font, color: rgb(0.06, 0.09, 0.16) });
+          p1.drawText('Original size: 8.5 x 11 in (216 x 279 mm)', { x: 70, y: 650, size: 14, font: regular, color: rgb(0.28, 0.33, 0.41) });
+
+          const p2 = doc.addPage([792, 612]);
+          p2.drawRectangle({ x: 36, y: 36, width: 720, height: 540, borderColor: rgb(0.06, 0.46, 0.43), borderWidth: 2 });
+          p2.drawText('Sample Page 2 (US Letter Landscape)', { x: 70, y: 510, size: 22, font, color: rgb(0.06, 0.09, 0.16) });
+          p2.drawText('Original size: 11 x 8.5 in (279 x 216 mm)', { x: 70, y: 470, size: 14, font: regular, color: rgb(0.28, 0.33, 0.41) });
+
+          const bytes = await doc.save();
+          const sampleFile = new File([bytes], 'sample-us-letter.pdf', { type: 'application/pdf' });
+          handleFileSelection(sampleFile);
+        } catch (err) {
+          statusBox.className = 'status-msg err';
+          statusBox.textContent = 'Could not generate sample PDF.';
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropZone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropZone.classList.remove('dragover');
+        });
+      });
+
+      dropZone.addEventListener('drop', function (e) {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files[0]) {
+          handleFileSelection(dt.files[0]);
+        }
+      });
+
+      convertBtn.addEventListener('click', async function () {
+        if (!selectedFile) return;
+
+        if (!window.PDFLib || !window.PDFLib.PDFDocument) {
+          statusBox.className = 'status-msg err';
+          statusBox.textContent = 'PDF engine failed to load. Please check your connection and refresh.';
+          return;
+        }
+
+        resetStatus();
+        convertBtn.disabled = true;
+        statusBox.className = 'status-msg ok';
+        statusBox.textContent = 'Resizing pages...';
+
+        try {
+          const arrayBuffer = await selectedFile.arrayBuffer();
+          const { PDFDocument } = window.PDFLib;
+          const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: false });
+          const outDoc = await PDFDocument.create();
+
+          const baseTarget = SIZES[paperSizeSelect.value] || SIZES.A4;
+          const autoOrient = autoOrientationCheckbox.checked;
+          const pageCount = srcDoc.getPageCount();
+
+          for (let i = 0; i < pageCount; i++) {
+            const [embeddedPage] = await outDoc.embedPages([srcDoc.getPage(i)]);
+            const srcW = embeddedPage.width;
+            const srcH = embeddedPage.height;
+
+            const isLandscape = srcW > srcH;
+            const targetW = (autoOrient && isLandscape) ? baseTarget.height : baseTarget.width;
+            const targetH = (autoOrient && isLandscape) ? baseTarget.width : baseTarget.height;
+
+            const outPage = outDoc.addPage([targetW, targetH]);
+            const scaleX = targetW / srcW;
+            const scaleY = targetH / srcH;
+            const scale = scaleMode === 'fill' ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
+
+            const drawW = srcW * scale;
+            const drawH = srcH * scale;
+            const x = (targetW - drawW) / 2;
+            const y = (targetH - drawH) / 2;
+
+            outPage.drawPage(embeddedPage, { x: x, y: y, width: drawW, height: drawH });
+          }
+
+          const pdfBytes = await outDoc.save();
+          const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+          lastDownloadUrl = URL.createObjectURL(blob);
+
+          const baseName = selectedFile.name.replace(/\.pdf$/i, '');
+          const outName = baseName + '-' + baseTarget.label.toLowerCase() + '.pdf';
+
+          statusBox.className = 'status-msg ok';
+          statusBox.innerHTML =
+            'Done! Resized <strong>' + pageCount + '</strong> page(s) to <strong>' + baseTarget.label + '</strong>.<br>' +
+            '<a class="download-link" href="' + lastDownloadUrl + '" download="' + escapeHtml(outName) + '">Download ' + escapeHtml(outName) + '</a>';
+        } catch (err) {
+          statusBox.className = 'status-msg err';
+          statusBox.textContent = 'Could not process this PDF (it may be encrypted or corrupted). Try another PDF file.';
+        } finally {
+          convertBtn.disabled = false;
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+    })();
+  </script>
+</body>
+</html>
