@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: /sitemap.xml
+Sitemap: https://resize-pdf-to-a4.vercel.app/sitemap.xml
